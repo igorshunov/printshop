@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Новый заказ — Типография{% endblock %}
+{% block content %}
+    <section class="intro">
+        <div>
+            <h1>
+                Печатный
+                <br>
+                <em>заказ.</em>
+            </h1>
+        </div>
+        <div class="intro-side">
+            <span class="specimen" aria-hidden="true">Аа<span>●</span></span>
+            <p>
+                Выберите формат и бумагу,
+                <br>
+                укажите тираж.
+            </p>
+        </div>
+    </section>
+    <div class="layout">
+        <section class="catalog" aria-labelledby="catalog-title">
+            <div class="section-heading">
+                <div>
+                    <h2 id="catalog-title">Параметры печати</h2>
+                </div>
+            </div>
+            <p class="section-note">Стоимость подготовки добавляется один раз к каждой позиции.</p>
+            {% if tariffs %}
+                <div class="tariffs">
+                    {% for tariff in tariffs %}
+                        <article class="tariff">
+                            <div class="tariff-top">
+                                <div class="tariff-name">
+                                    <h3>{{ tariff.format }}</h3>
+                                    <p>{{ tariff.paper }}</p>
+                                </div>
+                                <div class="tariff-price"><strong>{{ tariff.unit_kopecks|money }}</strong><span>за экземпляр</span></div>
+                            </div>
+                            <div class="tariff-detail"><span>Подготовка</span><strong>{{ tariff.setup_kopecks|money }}</strong></div>
+                            <form action="/cart/add"
+                                  method="post"
+                                  class="add-form"
+                                  data-current="{{ cart|selectattr('tariff_id', 'equalto', tariff.id)|sum(attribute='quantity') }}"
+                                  data-unit="{{ tariff.unit_kopecks }}"
+                                  data-setup="{{ tariff.setup_kopecks }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tariff_id" value="{{ tariff.id }}"><input type="hidden" name="revision" value="{{ tariff.revision }}">
+                                <label for="quantity-{{ loop.index }}">Тираж, шт.</label>
+                                <div class="add-controls">
+                                    <input id="quantity-{{ loop.index }}"
+                                           name="quantity"
+                                           type="number"
+                                           min="1"
+                                           max="10000"
+                                           step="1"
+                                           value="1"
+                                           required
+                                           inputmode="numeric"><button type="submit">В заказ <span aria-hidden="true">↗</span></button>
+                                </div>
+                                <p class="preview" hidden>Позиция после добавления: <strong data-preview></strong> <span>с подготовкой</span></p>
+                            </form>
+                        </article>
+                    {% endfor %}
+                </div>
+{% else %}<p class="empty">Тарифы пока не добавлены.</p>{% endif %}
+    </section>
+    <aside class="sidebar">
+        <section class="cart" aria-labelledby="cart-title">
+            <div class="section-heading">
+                <div>
+                    <h2 id="cart-title">Ваш заказ</h2>
+                </div>
+                <span class="cart-count">{{ cart|length }}</span>
+            </div>
+            {% if cart %}<div class="cart-lines">{% for line in cart %}<div class="cart-line"><div class="cart-line-head"><div><h3>{{ line.format }}</h3><p>{{ line.paper }}</p></div><strong>{{ line.total_kopecks|money }}</strong></div><div class="cart-line-meta"><span>{{ line.quantity }} шт. × {{ line.unit_kopecks|money }}</span><span>Подготовка {{ line.setup_kopecks|money }}</span></div><form action="/cart/remove/{{ line.tariff_id }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="remove"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                type="submit"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                aria-label="Удалить {{ line.format }}, {{ line.paper }} из заказа">Удалить</button></form></div>{% endfor %}</div>
+            <div class="total"><span>Итого</span><strong>{{ total|money }}</strong></div>
+            <form action="/orders" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="checkout_key" value="{{ checkout_key }}"><button class="checkout" type="submit">Оформить заказ <span aria-hidden="true">↗</span></button>
+            </form>
+        {% else %}<p class="empty">Заказ пока пуст.<br>Добавьте позицию из каталога.</p><div class="total"><span>Итого</span><strong>{{ total|money }}</strong></div>{% endif %}
+    </section>
+    <section class="recent" aria-labelledby="recent-title"><div class="section-heading"><div><h2 id="recent-title">Последние заказы</h2></div></div>{% if recent %}<ul>{% for item in recent %}<li><a href="/orders/{{ item.id }}"><span><strong>№ {{ item.id }}</strong><small>{{ item.created_at }}</small></span><span class="recent-price">{{ item.total_kopecks|money }} <span aria-hidden="true">↗</span></span></a></li>{% endfor %}</ul>{% else %}<p class="empty">Оформленных заказов пока нет.</p>{% endif %}</section>
+</aside>
+</div>
+{% endblock %}

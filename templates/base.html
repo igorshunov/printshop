@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Типография{% endblock %}</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='press.css') }}">
+        <script src="{{ url_for('static', filename='press.js') }}" defer></script>
+    </head>
+    <body>
+        <div class="page">
+            <header class="masthead">
+                <a class="brand"
+                   href="/"
+                   aria-label="Типография — к оформлению заказа"><span class="brand-mark" aria-hidden="true">Т<span>.</span></span><span>ТИПОГРАФИЯ</span></a>
+                <nav class="main-nav" aria-label="Рабочее место">
+                    <a href="/">Заказы</a><a href="/tariffs">Тарифы</a>
+                </nav>
+            </header>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}<div class="messages" aria-live="polite">{% for category, message in messages %}<div class="message" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+            {% endwith %}
+            <main>
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Тарифы — Типография{% endblock %}
+{% block content %}
+    <section class="order-header">
+        <div>
+            <h1>Тарифы <em>печати.</em></h1>
+            <p>Новые цены применяются к черновикам. Стоимость принятого заказа сохраняется.</p>
+        </div>
+    </section>
+    <section aria-label="Редактирование тарифов" class="prices-grid">
+        {% for tariff in tariffs %}
+            <article class="tariff">
+                <h2>{{ tariff.format }}</h2>
+                <p>{{ tariff.paper }}</p>
+                <form method="post"
+                      action="{{ url_for('update_tariff', tariff_id=tariff.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="revision" value="{{ tariff.revision }}">
+                    <label>
+                        За экземпляр, ₽
+                        <input name="unit"
+                               inputmode="decimal"
+                               value="{{ (tariff.unit_kopecks|money)[:-2]|replace(' ', '') }}"
+                               required>
+                    </label>
+                    <label>
+                        Подготовка, ₽
+                        <input name="setup"
+                               inputmode="decimal"
+                               value="{{ (tariff.setup_kopecks|money)[:-2]|replace(' ', '') }}"
+                               required>
+                    </label>
+                    <button type="submit">Сохранить тариф</button>
+                </form>
+            </article>
+        {% endfor %}
+    </section>
+{% endblock %}

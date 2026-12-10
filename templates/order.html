@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Заказ № {{ order.id }} — Типография{% endblock %}
+{% block content %}
+    <section class="order-header">
+        <div>
+            <p class="eyebrow"><span>АРХИВ</span> / ЗАКАЗ</p>
+            <h1>Заказ <em>№ {{ order.id }}.</em></h1>
+            <p class="order-date">{{ order.created_at }}</p>
+        </div>
+        <a class="back-link" href="/">← К новому заказу</a>
+    </section>
+    <section class="order-sheet" aria-labelledby="lines-title"><div class="section-heading"><div><p class="eyebrow">СПЕЦИФИКАЦИЯ</p><h2 id="lines-title">Состав заказа</h2></div><span class="section-index">№ {{ order.id }}</span></div><div class="order-lines">{% for line in lines %}<article class="order-line"><div><span class="tariff-number">{{ '%02d'|format(loop.index) }}</span><h3>{{ line.format }}</h3><p>{{ line.paper }}</p></div><div class="order-line-details"><span>{{ line.quantity }} шт. × {{ line.unit_kopecks|money }}</span><span>Подготовка {{ line.setup_kopecks|money }}</span></div><strong>{{ line.total_kopecks|money }}</strong></article>{% endfor %}</div><div class="order-total"><span>Итого</span><strong>{{ order.total_kopecks|money }}</strong></div></section>
+{% endblock %}
