@@ -46,7 +46,7 @@ python3 -m unittest -v
 uv run --with-requirements requirements.txt --with playwright python check_browser.py
 ```
 
-Сценарий по умолчанию открывает установленный Google Chrome. Где его нет (Linux на ARM), поставьте браузер Playwright командой `playwright install --with-deps chromium` и запустите `check_browser.py --channel chromium`.
+Сценарий по умолчанию использует безоконный браузер Playwright `chrome-headless-shell` (поставить: `playwright install chromium-headless-shell`), поэтому на экране не появляется ни одного окна. В контейнере на Linux можно взять полный Chromium: `playwright install --with-deps chromium` и `check_browser.py --channel chromium`.
 
 Качество кода проверяется линтером Ruff (`ruff check --select F,N,I`) и анализатором Qlty (`qlty smells --all`, настройки в `.qlty/qlty.toml`): замечаний нет.
 

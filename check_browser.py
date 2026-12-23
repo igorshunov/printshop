@@ -11,7 +11,7 @@ from werkzeug.serving import make_server
 from app import create_app
 
 
-def verify(screenshots=None, channel="chrome"):
+def verify(screenshots=None, channel=None):
     with tempfile.TemporaryDirectory() as work, sync_playwright() as pw:
         server = make_server("127.0.0.1", 0, create_app(Path(work) / "probe.db"))
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -74,9 +74,9 @@ if __name__ == "__main__":
     parser.add_argument("--screenshots", type=Path)
     parser.add_argument(
         "--channel",
-        default="chrome",
-        help="chrome — установленный Google Chrome; chromium — браузер Playwright "
-        "(для Linux на ARM, где Google Chrome не выпускается)",
+        default=None,
+        help="по умолчанию — безоконный chrome-headless-shell из Playwright (окно на экране не появляется); "
+        "chromium — полный Chromium из Playwright (для контейнера на Linux)",
     )
     args = parser.parse_args()
     verify(args.screenshots, args.channel)
