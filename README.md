@@ -46,6 +46,8 @@ python3 -m unittest -v
 uv run --with-requirements requirements.txt --with playwright python check_browser.py
 ```
 
+Сценарий по умолчанию открывает установленный Google Chrome. Где его нет (Linux на ARM), поставьте браузер Playwright командой `playwright install --with-deps chromium` и запустите `check_browser.py --channel chromium`.
+
 Качество кода проверяется линтером Ruff (`ruff check --select F,N,I`) и анализатором Qlty (`qlty smells --all`, настройки в `.qlty/qlty.toml`): замечаний нет.
 
 Для браузерной проверки нужен установленный Google Chrome. Оба прогона создают отдельные временные базы. Автотесты проверяют в том числе одновременное подтверждение одного заказа, откат транзакции при отказе записи и восстановление из копии. Браузерный сценарий проходит реальную смену тарифа и проверяет итог.

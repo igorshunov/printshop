@@ -11,13 +11,13 @@ from werkzeug.serving import make_server
 from app import create_app
 
 
-def verify(screenshots=None):
+def verify(screenshots=None, channel="chrome"):
     with tempfile.TemporaryDirectory() as work, sync_playwright() as pw:
         server = make_server("127.0.0.1", 0, create_app(Path(work) / "probe.db"))
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            with pw.chromium.launch(channel="chrome") as browser:
+            with pw.chromium.launch(channel=channel) as browser:
                 page = browser.new_page(
                     viewport={"width": 1180, "height": 820}, locale="ru-RU"
                 )
@@ -72,4 +72,11 @@ def verify(screenshots=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path)
-    verify(parser.parse_args().screenshots)
+    parser.add_argument(
+        "--channel",
+        default="chrome",
+        help="chrome — установленный Google Chrome; chromium — браузер Playwright "
+        "(для Linux на ARM, где Google Chrome не выпускается)",
+    )
+    args = parser.parse_args()
+    verify(args.screenshots, args.channel)
